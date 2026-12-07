@@ -1,0 +1,28 @@
+const { app, BrowserWindow } = require('electron');
+const fs = require('fs');
+app.setPath('userData', '/tmp/myarch-ud-about');
+require('../main.js');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+app.whenReady().then(async () => {
+  let w; while (!(w = BrowserWindow.getAllWindows()[0])) await sleep(100);
+  const js = (c) => w.webContents.executeJavaScript(c).catch((e) => console.log('JS ERR', e.message));
+  const shot = async (n) => fs.writeFileSync(`/tmp/shots-about/${n}.png`, (await w.webContents.capturePage()).toPNG());
+  await sleep(6000);
+  console.log('BANNER shown:', await js(`!document.getElementById('update-banner').hidden + ' ' + document.getElementById('upd-ver').textContent`));
+  await shot('1-banner');
+  await js(`document.getElementById('upd-skip').click()`); await sleep(300);
+  console.log('SETTINGS', fs.readFileSync('/tmp/myarch-ud-about/settings.json', 'utf8').replace(/\s+/g, ' '));
+  await js(`document.getElementById('settings').click()`); await sleep(500);
+  await js(`document.getElementById('set-check').click()`); await sleep(1200);
+  console.log('CHECK NOW:', await js(`document.getElementById('set-check-result').textContent`));
+  console.log('ABOUT:', await js(`document.getElementById('about-text').textContent`));
+  await shot('2-settings');
+  await js(`closeModal('settings-modal'); document.getElementById('set-licenses').click()`); await sleep(700);
+  console.log('LIC 7z starts:', JSON.stringify(await js(`document.getElementById('lic-7z').textContent.slice(0,60)`)));
+  console.log('LIC chromium btn hidden:', await js(`document.getElementById('lic-chromium').hidden`));
+  await shot('3-licenses');
+  await js(`closeModal('lic-modal'); addArchives(['/tmp/t5/sec.7z']).then(()=>{document.getElementById('x-pw').value='secretpw123'; extractAll();})`); await sleep(2500);
+  await js(`addArchives(['/tmp/t5/bad.zip']).then(()=>extractAll())`); await sleep(2000);
+  await js(`console.error('test page error')`); await sleep(300);
+  app.exit(0);
+});

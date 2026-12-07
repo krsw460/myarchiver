@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;">
+<title>MyArchiver</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" class="logo" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>
+    <span>MyArchiver</span>
+  </div>
+  <div class="top-right">
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="extract" role="tab">Extract</button>
+      <button class="tab" data-tab="compress" role="tab">Compress</button>
+    </nav>
+    <button class="icon" id="settings" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="banner" id="update-banner" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+  <span>MyArchiver <span id="upd-ver"></span> is ready.</span>
+  <button class="btn sm primary" id="upd-get">Download</button>
+  <button class="link small" id="upd-skip">Skip this version</button>
+  <button class="icon" id="upd-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+
+<!-- ============ EXTRACT ============ -->
+<main id="extract" class="panel">
+  <div class="drop" id="x-drop" tabindex="0">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+    <div><strong>Drop archives here</strong> or <button class="link" id="x-browse">browse</button></div>
+    <div class="hint">.zip .7z .rar .tar .gz .iso and more. Add as many as you want.</div>
+  </div>
+
+  <div class="list-head" id="x-head" hidden>
+    <span id="x-count"></span>
+    <button class="link" id="x-clear">Clear list</button>
+  </div>
+  <ul class="list" id="x-list"></ul>
+
+  <footer class="bar">
+    <div class="row">
+      <div class="field grow">
+        <div class="label-row">
+          <label for="x-pw">Password (used for all archives)</label>
+          <button class="link small" id="x-saved">Saved passwords</button>
+        </div>
+        <div class="pw">
+          <input type="password" id="x-pw" placeholder="Leave empty if not needed" autocomplete="off" spellcheck="false">
+          <button class="icon" data-eye="x-pw" title="Show password" aria-label="Show password">
+            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <label class="field">
+        <span>Extract to</span>
+        <select id="x-dest">
+          <option value="beside">Next to each archive</option>
+          <option value="pick">Choose a folder…</option>
+        </select>
+      </label>
+    </div>
+    <div class="row options">
+      <label class="check"><input type="checkbox" id="x-smart" checked> Smart folders <span class="muted">(no double folders)</span></label>
+      <label class="check"><input type="checkbox" id="x-trash"> Move archives to Recycle Bin when done</label>
+    </div>
+    <div class="row end">
+      <span class="summary" id="x-summary"></span>
+      <button class="btn" id="x-stop" hidden>Stop</button>
+      <button class="btn primary" id="x-go" disabled>Extract all</button>
+    </div>
+  </footer>
+</main>
+
+<!-- ============ COMPRESS ============ -->
+<main id="compress" class="panel" hidden>
+  <div class="drop" id="c-drop" tabindex="0">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+    <div><strong>Drop files or folders here</strong> or <button class="link" id="c-browse">browse</button></div>
+    <div class="hint">Everything you add goes into one archive.</div>
+  </div>
+
+  <div class="list-head" id="c-head" hidden>
+    <span id="c-count"></span>
+    <button class="link" id="c-clear">Clear list</button>
+  </div>
+  <ul class="list" id="c-list"></ul>
+
+  <div class="progress-wrap" id="c-progress" hidden>
+    <div class="progress-text"><span id="c-ptext">Compressing…</span><span id="c-pct">0%</span></div>
+    <div class="progress"><div id="c-pbar"></div></div>
+  </div>
+
+  <footer class="bar">
+    <div class="row">
+      <label class="field">
+        <span>Format</span>
+        <select id="c-format">
+          <option value="zip">.zip (opens everywhere)</option>
+          <option value="7z">.7z (smaller)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Compression</span>
+        <select id="c-level">
+          <option value="1">Fast</option>
+          <option value="5" selected>Normal</option>
+          <option value="9">Maximum</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Split into parts</span>
+        <select id="c-split">
+          <option value="0">No split</option>
+          <option value="25">25 MB (email)</option>
+          <option value="100">100 MB</option>
+          <option value="700">700 MB</option>
+          <option value="1024">1 GB</option>
+          <option value="4000">4 GB (FAT32 USB)</option>
+        </select>
+      </label>
+      <label class="field grow">
+        <span>Password (optional)</span>
+        <div class="pw">
+          <input type="password" id="c-pw" placeholder="No password" autocomplete="off" spellcheck="false">
+          <button class="icon" data-eye="c-pw" title="Show password" aria-label="Show password">
+            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </label>
+    </div>
+    <div class="row end">
+      <span class="summary" id="c-summary"></span>
+      <button class="btn" id="c-stop" hidden>Stop</button>
+      <button class="btn primary" id="c-go" disabled>Create archive</button>
+    </div>
+  </footer>
+</main>
+
+<!-- ============ SAVED PASSWORDS DIALOG ============ -->
+<div class="modal-bg" id="pw-modal" hidden>
+  <div class="modal small" role="dialog" aria-labelledby="pw-title">
+    <div class="modal-head">
+      <h2 id="pw-title">Saved passwords</h2>
+      <button class="icon" data-close="pw-modal" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <p class="note" id="pw-note">The app tries these when the password above does not work. They are saved on this PC and locked with your Windows account.</p>
+    <ul class="pw-list" id="pw-list"></ul>
+    <div class="row add">
+      <input type="password" id="pw-new" placeholder="Add a password" autocomplete="off" spellcheck="false">
+      <button class="btn" id="pw-add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ VIEW FILES DIALOG ============ -->
+<div class="modal-bg" id="view-modal" hidden>
+  <div class="modal" role="dialog" aria-labelledby="view-title">
+    <div class="modal-head">
+      <h2 id="view-title">Files</h2>
+      <button class="icon" data-close="view-modal" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="view-loading" class="note">Reading archive…</div>
+    <div id="view-pw" class="row add" hidden>
+      <input type="password" id="view-pw-input" placeholder="This archive needs a password" autocomplete="off" spellcheck="false">
+      <button class="btn" id="view-pw-go">Open</button>
+    </div>
+    <div id="view-error" class="msg" hidden></div>
+    <div id="view-body" hidden>
+      <div class="row tools">
+        <label class="check"><input type="checkbox" id="view-all"> All</label>
+        <input type="search" id="view-search" placeholder="Search files" spellcheck="false">
+      </div>
+      <ul class="file-list" id="view-list"></ul>
+      <div class="note" id="view-more" hidden></div>
+    </div>
+    <div class="modal-foot">
+      <span class="summary" id="view-count"></span>
+      <button class="btn" data-close="view-modal">Cancel</button>
+      <button class="btn primary" id="view-go" disabled>Extract selected</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS DIALOG ============ -->
+<div class="modal-bg" id="settings-modal" hidden>
+  <div class="modal small" role="dialog" aria-labelledby="set-title">
+    <div class="modal-head">
+      <h2 id="set-title">Settings</h2>
+      <button class="icon" data-close="settings-modal" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="modal-scroll">
+      <div id="default-row" class="set-block">
+        <div class="set-title">Default app for archives</div>
+        <p class="note">Windows does not let apps make themselves the default. This button opens the Windows page where you can pick MyArchiver for .zip, .rar, .7z and more.</p>
+        <div><button class="btn" id="set-default">Open Default apps</button></div>
+      </div>
+      <div class="set-block">
+        <div class="set-title">Right-click menu</div>
+        <p class="note">Right-click an archive and choose <b>Extract with MyArchiver</b>. Right-click any file or folder and choose <b>Compress with MyArchiver</b>. On Windows 11, these are under <b>Show more options</b>.</p>
+      </div>
+      <div class="set-block" id="update-block">
+        <div class="set-title">Updates</div>
+        <label class="check"><input type="checkbox" id="set-updates" checked> Check for updates when the app starts</label>
+        <p class="note">This only asks GitHub for the newest version number. It sends no file names or personal data.</p>
+        <div class="inline"><button class="btn" id="set-check">Check now</button><span class="note" id="set-check-result"></span></div>
+      </div>
+      <div class="set-block">
+        <div class="set-title">Problems</div>
+        <p class="note">The app keeps a log of errors on this PC. If something goes wrong, open the log folder and send <b>myarchiver.log</b> to the developer. It has file names, but never passwords. Look at it first if you want.</p>
+        <div><button class="btn" id="set-logs">Open log folder</button></div>
+      </div>
+      <div class="set-block last">
+        <div class="set-title">About</div>
+        <p class="note" id="about-text">MyArchiver</p>
+        <div class="inline">
+          <button class="btn" id="set-licenses">Licenses</button>
+          <button class="link small" id="set-project" hidden>Project page</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ LICENSES DIALOG ============ -->
+<div class="modal-bg" id="lic-modal" hidden>
+  <div class="modal" role="dialog" aria-labelledby="lic-title">
+    <div class="modal-head">
+      <h2 id="lic-title">Licenses</h2>
+      <button class="icon" data-close="lic-modal" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="modal-scroll">
+      <div class="set-block">
+        <div class="set-title">7-Zip</div>
+        <p class="note">MyArchiver uses 7-Zip <span id="lic-7z-ver"></span> by Igor Pavlov to read and write archives. 7-Zip is free software under the GNU LGPL. The RAR code has the unRAR restriction: it may be used to open RAR files, but not to make a RAR compressor.</p>
+        <div class="inline">
+          <button class="link small" id="lic-7z-src">7-Zip source code</button>
+          <button class="link small" id="lic-7z-home">7-zip.org</button>
+        </div>
+        <pre class="lic" id="lic-7z"></pre>
+      </div>
+      <div class="set-block">
+        <div class="set-title">MyArchiver</div>
+        <pre class="lic" id="lic-app"></pre>
+      </div>
+      <div class="set-block last">
+        <div class="set-title">Electron and Chromium</div>
+        <p class="note">The app window is made with Electron <span id="lic-electron"></span>, which includes Chromium and other open-source parts.</p>
+        <div><button class="btn" id="lic-chromium">Open their licenses</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden><div>Drop to add</div></div>
+<script src="app.js"></script>
+</body>
+</html>
