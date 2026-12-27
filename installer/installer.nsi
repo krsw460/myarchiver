@@ -9,7 +9,7 @@ Unicode true
 
 !define APPNAME   "MyArchiver"
 !define APPEXE    "MyArchiver.exe"
-!define PUBLISHER "krswlabs"
+!define PUBLISHER "zedtrup"
 !define PROGID    "MyArchiver.Archive"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\MyArchiver"
 !define APPKEY    "Software\MyArchiver"

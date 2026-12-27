@@ -618,7 +618,7 @@ api.launchInfo().then(async (info) => {
   Object.assign(LAUNCH, info);
   $('default-row').hidden = info.platform !== 'win32';
   const a = await loadAbout();
-  $('about-text').textContent = `MyArchiver ${a.version}. Free and open source (MIT license). Made by krswlabs. Uses 7-Zip ${a.sevenZip} by Igor Pavlov.`;
+  $('about-text').textContent = `MyArchiver ${a.version}. Free and open source (MIT license). Made by zedtrup. Uses 7-Zip ${a.sevenZip} by Igor Pavlov.`;
   $('set-project').hidden = !a.hasRepo;
   $('update-block').hidden = !a.hasRepo;
 });

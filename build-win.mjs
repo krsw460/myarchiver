@@ -29,7 +29,7 @@ const [outDir] = await packager({
   icon: path.join(root, 'assets', 'icon.ico'),
   appVersion: version,
   appCopyright: 'MyArchiver. Uses 7-Zip by Igor Pavlov (LGPL).',
-  win32metadata: { CompanyName: 'krswlabs', FileDescription: 'MyArchiver', ProductName: 'MyArchiver' },
+  win32metadata: { CompanyName: 'zedtrup', FileDescription: 'MyArchiver', ProductName: 'MyArchiver' },
   extraResource: [path.join(build, '7zip')],
   asar: true,
   prune: true,
